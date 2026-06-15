@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Наш Семейный Бюджет</title>
+    <style>
+        body { font-family: 'Arial', sans-serif; background: #f4f7f6; color: #333; margin: 0; padding: 20px; }
+        .container { max-width: 600px; margin: 0 auto; background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        h1, h2 { text-align: center; color: #0f4c81; }
+        .balance-box { display: flex; justify-content: space-around; background: #eef2f7; padding: 15px; border-radius: 8px; margin-bottom: 20px; font-weight: bold; }
+        .income { color: #2e7d32; } .expense { color: #c62828; }
+        form { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+        input, select, button { padding: 12px; border: 1px solid #ccc; border-radius: 6px; font-size: 16px; }
+        button { background: #0f4c81; color: white; border: none; cursor: pointer; font-weight: bold; }
+        button:hover { background: #1465a3; }
+        .history-list { list-style: none; padding: 0; max-height: 300px; overflow-y: auto; }
+        .history-item { display: flex; justify-content: space-between; padding: 10px; border-bottom: 1px solid #eee; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Наш Бюджет 🤍</h1>
+    
+    <div class="balance-box">
+        <div>Доходы: <span id="total-income" class="income">0</span> ₽</div>
+        <div>Расходы: <span id="total-expense" class="expense">0</span> ₽</div>
+    </div>
+
+    <form id="budget-form">
+        <select id="type">
+            <option value="expense">Расход</option>
+            <option value="income">Поступление</option>
+        </select>
+        <select id="category">
+            <option value="Продукты">🛒 Продукты</option>
+            <option value="Кафе/Развлечения">🍿 Кафе и развлечения</option>
+            <option value="Коммуналка/Жилье">🏠 Жилье / ЖКХ</option>
+            <option value="Транспорт/Такси">🚗 Транспорт и авто</option>
+            <option value="Зарплата/Доход">💰 Поступления (Общие)</option>
+            <option value="Другое">📦 Другое</option>
+        </select>
+        <input type="number" id="amount" placeholder="Сумма (₽)" required>
+        <button type="submit">Добавить операцию</button>
+    </form>
+
+    <h2>История операций</h2>
+    <ul id="history" class="history-list"></ul>
+    <button onclick="clearData()" style="background:#c62828; margin-top:10px; width:100%;">Очистить всё</button>
+</div>
+
+<script>
+    let transactions = JSON.parse(localStorage.getItem('transactions')) || [];
+
+    const form = document.getElementById('budget-form');
+    const historyList = document.getElementById('history');
+
+    function updateUI() {
+        historyList.innerHTML = '';
+        let inc = 0, exp = 0;
+
+        transactions.forEach((t, index) => {
+            if(t.type === 'income') inc += t.amount;
+            else exp += t.amount;
+
+            const li = document.createElement('li');
+            li.className = 'history-item';
+            li.innerHTML = `<span>${t.category}</span> <span class="${t.type}">${t.type === 'income' ? '+' : '-'}${t.amount} ₽</span>`;
+            historyList.appendChild(li);
+        });
+
+        document.getElementById('total-income').innerText = inc;
+        document.getElementById('total-expense').innerText = exp;
+    }
+
+    form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const transaction = {
+            type: document.getElementById('type').value,
+            category: document.getElementById('category').value,
+            amount: parseFloat(document.getElementById('amount').value)
+        };
+        transactions.push(transaction);
+        localStorage.setItem('transactions', JSON.stringify(transactions));
+        updateUI();
+        document.getElementById('amount').value = '';
+    });
+
+    function clearData() {
+        if(confirm('Удалить всю историю?')) {
+            transactions = [];
+            localStorage.removeItem('transactions');
+            updateUI();
+        }
+    }
+
+    updateUI();
+</script>
+</body>
+</html>
